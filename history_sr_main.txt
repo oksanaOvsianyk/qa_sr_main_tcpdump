@@ -1,0 +1,45 @@
+export TZ=Europe/Kyiv
+PS1='\[\e[01;32m\]\u@\h\[\e[0m\] \[\e[33m\][\D{%Y-%m-%d %H:%M:%S}]\[\e[0m\] \[\e[01;34m\]\w\[\e[0m\]\$ '
+whoami; hostname; date
+ls ~/repos
+cd ~/repos/busybox
+ls -lh rootfs.cpio.gz _install/boot/zImage
+qemu-system-arm -kernel _install/boot/zImage -initrd rootfs.cpio.gz   -machine virt -nographic -m 512   --append "root=/dev/ram0 rw console=ttyAMA0,115200 mem=512M"
+sudo apt update
+sudo apt install -y byacc flex bison autoconf automake file
+export ARCH=arm
+export PATH=/opt/gcc-arm-8.3-2019.03-x86_64-arm-linux-gnueabihf/bin:$PATH
+export CROSS_COMPILE="ccache arm-linux-gnueabihf-"
+arm-linux-gnueabihf-gcc --version | head -1
+cd ~/repos
+git clone https://github.com/the-tcpdump-group/libpcap.git
+cd libpcap
+git tag | grep "libpcap-1.8"
+git checkout libpcap-1.8.1
+./configure --host=arm-linux-gnueabihf --with-pcap=linux
+make -j$(nproc)
+ls -l libpcap.a
+cd ~/repos
+git clone https://github.com/the-tcpdump-group/tcpdump.git
+cd tcpdump
+git tag | grep "tcpdump-4.9"
+git checkout tcpdump-4.9.2
+export PREFIX=~/repos/busybox/_install/usr
+./configure --host=arm-linux-gnueabihf --prefix=$PREFIX
+make -j$(nproc)
+ls -l tcpdump
+file tcpdump
+arm-linux-gnueabihf-readelf -d tcpdump | grep NEEDED
+make install
+ls -l ~/repos/busybox/_install/usr/sbin/tcpdump*
+cd ~/repos/busybox/_install
+find . | cpio -o -H newc | gzip > ../rootfs.cpio.gz
+cd ~/repos/busybox
+ls -lh rootfs.cpio.gz
+qemu-system-arm -kernel _install/boot/zImage -initrd rootfs.cpio.gz   -machine virt -nographic -m 512   --append "root=/dev/ram0 rw console=ttyAMA0,115200 mem=512M"
+history > ~/sr/history_sr_main.txt
+exit
+cd ~/sr
+script -a ~/sr/sr_main.log
+history > ~/sr/history_sr_main.txt
+exit

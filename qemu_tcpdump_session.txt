@@ -1,0 +1,76 @@
+/ # ifconfig lo up
+/ # ifconfig
+lo        Link encap:Local Loopback  
+          inet addr:127.0.0.1  Mask:255.0.0.0
+          inet6 addr: ::1/128 Scope:Host
+          UP LOOPBACK RUNNING  MTU:65536  Metric:1
+          RX packets:0 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:0 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000 
+          RX bytes:0 (0.0 B)  TX bytes:0 (0.0 B)
+
+/ # which tcpdump
+/usr/sbin/tcpdump
+/ # tcpdump --version\[J
+tcpdump version 4.9.2
+libpcap version 1.9.0-PRE-GIT_2026_12_02
+/ # tcpdump -I lo
+tcpdump: any: That device doesn't support monitor mode
+/ # ping 127.0.0.1 > /dev/null &
+/ # tcpdump -i lo -c 10
+[   65.517148] device lo entered promiscuous mode
+tcpdump: verbose output suppressed, use -v or -vv for full protocol decode
+listening on lo, link-type EN10MB (Ethernet), capture size 262144 bytes
+22:29:46.207115 IP 127.0.0.1 > 127.0.0.1: ICMP echo request, id 17664, seq 2, length 64
+22:29:46.207269 IP 127.0.0.1 > 127.0.0.1: ICMP echo reply, id 17664, seq 2, length 64
+22:29:47.209924 IP 127.0.0.1 > 127.0.0.1: ICMP echo request, id 17664, seq 3, length 64
+22:29:47.210003 IP 127.0.0.1 > 127.0.0.1: ICMP echo reply, id 17664, seq 3, length 64
+22:29:48.211988 IP 127.0.0.1 > 127.0.0.1: ICMP echo request, id 17664, seq 4, length 64
+22:29:48.212081 IP 127.0.0.1 > 127.0.0.1: ICMP echo reply, id 17664, seq 4, length 64
+22:29:49.214087 IP 127.0.0.1 > 127.0.0.1: ICMP echo request, id 17664, seq 5, length 64
+22:29:49.214165 IP 127.0.0.1 > 127.0.0.1: ICMP echo reply, id 17664, seq 5, length 64
+22:29:50.215599 IP 127.0.0.1 > 127.0.0.1: ICMP echo request, id 17664, seq 6, length 64
+22:29:50.215687 IP 127.0.0.1 > 127.0.0.1: ICMP echo reply, id 17664, seq 6, length 64
+10 packets captured
+20 packets received by filter
+0 packets dropped by kernel
+[   70.319315] device lo left promiscuous mode
+/ # timeout -t 5 tcpdump -i lo
+timeout: invalid option -- 't'
+/ # cd /usr/sbin
+/usr/sbin # echo '#!/bin/sh' > script.sh
+/usr/sbin # echo 'ifconfig lo up' >> script.sh
+/usr/sbin # echo 'timeout 60 tcpdump -i lo -w tcpdump_out.pcap' >> script.sh
+/usr/sbin # chmod 777 script.sh
+/usr/sbin # cat script.sh
+#!/bin/sh
+ifconfig lo up
+timeout 60 tcpdump -i lo -w tcpdump_out.pcap
+/usr/sbin # 
+/usr/sbin # ./script.sh
+[  141.870971] device lo entered promiscuous mode
+tcpdump: listening on lo, link-type EN10MB (Ethernet), capture size 262144 bytes
+118 packets captured
+240 packets received by filter
+0 packets dropped by kernel
+[  201.983537] device lo left promiscuous mode
+/usr/sbin # ls -la tcpdump_out.pcap
+-rw-r--r--    1 root     root         13476 Dec  1 22:32 [0;0mtcpdump_out.pcap[m
+/usr/sbin # tcpdump -r tcpdump_out.pcap -c 6
+reading from file tcpdump_out.pcap, link-type EN10MB (Ethernet)
+22:31:02.361244 IP 127.0.0.1 > 127.0.0.1: ICMP echo request, id 17664, seq 78, length 64
+22:31:02.361315 IP 127.0.0.1 > 127.0.0.1: ICMP echo reply, id 17664, seq 78, length 64
+22:31:03.363815 IP 127.0.0.1 > 127.0.0.1: ICMP echo request, id 17664, seq 79, length 64
+22:31:03.363888 IP 127.0.0.1 > 127.0.0.1: ICMP echo reply, id 17664, seq 79, length 64
+22:31:04.365447 IP 127.0.0.1 > 127.0.0.1: ICMP echo request, id 17664, seq 80, length 64
+22:31:04.365558 IP 127.0.0.1 > 127.0.0.1: ICMP echo reply, id 17664, seq 80, length 64
+/usr/sbin # killall ping
+[1]+  Terminated                 ping 127.0.0.1 1>/dev/null
+/usr/sbin # poweroff
+/usr/sbin # umount: can't unmount /: Invalid argument
+swapoff: can't open '/etc/fstab': No such file or directory
+The system is going down NOW!
+Sent SIGTERM to all processes
+Sent SIGKILL to all processes
+Requesting system poweroff
+[  240.827413] reboot: Power down
